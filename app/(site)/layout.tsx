@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CallWidget } from "@/components/layout/CallWidget";
+import { VisitorMap } from "@/components/layout/VisitorMap";
 import { getGlobal } from "@/lib/content";
 import { Toaster } from "sonner";
 import { env } from "@/lib/env";
@@ -57,6 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <Header global={global} />
         {children}
+        <VisitorMap />
         <Footer global={global} />
         <CallWidget enabled={global.callWidgetEnabled} />
         <Toaster position="top-center" richColors offset={96} />

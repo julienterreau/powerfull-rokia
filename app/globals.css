@@ -618,6 +618,9 @@ p { margin: 0; }
 .verse-band blockquote { color: #fff; }
 .verse-band cite { color: var(--gold-light); }
 
+.visitor-map { padding: 40px 0; text-align: center; }
+.visitor-map .c { display: flex; justify-content: center; }
+
 footer { border-top: 1px solid var(--line); padding: 56px 0 40px; }
 .fg { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
 .fg p { font-size: 14px; color: var(--t2); line-height: 1.6; margin-top: 14px; max-width: 300px; }
