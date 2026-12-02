@@ -299,13 +299,26 @@ export const getResults = cache(() =>
   }, resultBandsSeed),
 );
 
-export const getArticles = cache(() =>
-  cms(async () => {
-    if (!sanityConfigured()) return null;
+export const getArticles = cache(async () => {
+  if (!sanityConfigured()) return articlesSeed;
+  try {
     const rows = await docs("articles");
     return rows.map(toArticle).filter((article) => article.slug && article.title);
-  }, articlesSeed),
-);
+  } catch (error) {
+    if (isReset(error)) {
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        const rows = await docs("articles");
+        return rows.map(toArticle).filter((article) => article.slug && article.title);
+      } catch (retryError) {
+        console.error(retryError);
+        return [];
+      }
+    }
+    console.error(error);
+    return [];
+  }
+});
 
 export const getCategories = cache(() =>
   cms(async () => {
