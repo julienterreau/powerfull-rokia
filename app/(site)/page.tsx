@@ -67,6 +67,7 @@ function HomeBlock({
     case "sections.text-highlight":
       return <TextHighlight data={section} tone={tone} />;
     case "home.blog-preview":
+      if (articles.length === 0) return null;
       return <BlogPreview data={section} articles={articles} />;
     case "home.testimonials":
       return <Testimonials data={section} items={testimonials} />;

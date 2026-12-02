@@ -301,10 +301,9 @@ export const getResults = cache(() =>
 
 export const getArticles = cache(() =>
   cms(async () => {
+    if (!sanityConfigured()) return null;
     const rows = await docs("articles");
-    if (rows.length === 0) return null;
-    const articles = rows.map(toArticle).filter((article) => article.slug && article.title);
-    return articles.length > 0 ? articles : null;
+    return rows.map(toArticle).filter((article) => article.slug && article.title);
   }, articlesSeed),
 );
 
