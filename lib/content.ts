@@ -303,7 +303,8 @@ export const getArticles = cache(() =>
   cms(async () => {
     const rows = await docs("articles");
     if (rows.length === 0) return null;
-    return rows.map(toArticle);
+    const articles = rows.map(toArticle).filter((article) => article.slug && article.title);
+    return articles.length > 0 ? articles : null;
   }, articlesSeed),
 );
 

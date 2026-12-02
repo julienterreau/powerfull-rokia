@@ -8,8 +8,10 @@ export const singletonQuery = `*[_id == $id][0]{
 }`;
 
 export const collectionQuery: Record<string, string> = {
-  articles: `*[_type == "article"] | order(publishedAt desc) {
-    title, slug, excerpt, featured, publishedAt, author, content, seo,
+  articles: `*[_type == "article" && !(_id in path("drafts.**")) && defined(coalesce(slug.current, slug))] | order(publishedAt desc) {
+    title,
+    "slug": coalesce(slug.current, slug),
+    excerpt, featured, publishedAt, author, content, seo,
     "category": category->{name, slug, color},
     ${image("cover")}
   }`,

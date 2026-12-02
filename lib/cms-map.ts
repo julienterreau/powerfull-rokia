@@ -44,6 +44,12 @@ function text(block: Row, key: string) {
   return String(block[key] || "");
 }
 
+export function slugOf(value: unknown) {
+  if (typeof value === "string") return value.trim();
+  if (value && typeof value === "object" && "current" in value) return String((value as { current?: string }).current || "").trim();
+  return "";
+}
+
 export function articleBlocks(rows: unknown): Block[] {
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((item): Block[] => {
@@ -127,7 +133,7 @@ export function toArticle(doc: Row): Article {
   const seo = (doc.seo || {}) as { metaTitle?: string; metaDescription?: string };
   return {
     title: text(doc, "title"),
-    slug: text(doc, "slug"),
+    slug: slugOf(doc.slug),
     excerpt: text(doc, "excerpt"),
     category: relationName(doc.category),
     coverColor: "#F6F1E7",
