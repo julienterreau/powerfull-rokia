@@ -8,10 +8,11 @@ export const singletonQuery = `*[_id == $id][0]{
 }`;
 
 export const collectionQuery: Record<string, string> = {
-  articles: `*[_type == "article" && !(_id in path("drafts.**")) && defined(coalesce(slug.current, slug))] | order(publishedAt desc) {
+  articles: `*[_type == "article" && !(_id in path("drafts.**")) && defined(coalesce(slug.current, slug))] | order(coalesce(publishedAt, _createdAt) desc) {
     title,
     "slug": coalesce(slug.current, slug),
-    excerpt, featured, publishedAt, author, content, seo,
+    excerpt, featured, author, content, seo,
+    "publishedAt": coalesce(publishedAt, _createdAt),
     "body": body[]{
       ...,
       _type == "image" => { ..., "url": asset->url, "dimensions": asset->metadata.dimensions }

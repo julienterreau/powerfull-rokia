@@ -45,6 +45,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               <Image src={`${article.coverUrl}?auto=format&w=1520`} alt={article.coverAlt} fill priority sizes="(min-width: 800px) 760px, 100vw" style={{ objectFit: "cover" }} unoptimized />
             </div>
           ) : null}
+          {article.excerpt ? <p className="chapo">{article.excerpt}</p> : null}
           {article.body ? <RichContent body={article.body} /> : <PostContent blocks={article.blocks} />}
         </div>
       </section>

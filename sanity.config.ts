@@ -1,3 +1,4 @@
+import { frFRLocale } from "@sanity/locale-fr-fr";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import type { StructureResolver } from "sanity/structure";
@@ -35,6 +36,7 @@ export default defineConfig({
             structure.documentTypeListItem("diagnosticSubmission").title("Diagnostics envoyés"),
           ]),
     }),
+    frFRLocale(),
   ],
   schema: { types: schemaTypes },
 });
