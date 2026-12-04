@@ -20,7 +20,7 @@ import type { Article, Block, ContactCard, ContactPageContent, GlobalContent, Ho
 import { homeSections, labels, link, links, mediaAlt, mediaUrl, toArticle, toVideo } from "./cms-map";
 import { sanityClient, sanityConfigured } from "./sanity/client";
 import { collectionQuery, legalListQuery, legalPageQuery, singletonQuery } from "./sanity/queries";
-import { articleText, readingTime } from "./utils";
+import { articlePlainText, readingTime } from "./utils";
 import { fetchYoutubeVideos } from "./youtube";
 
 type Doc = Record<string, unknown>;
@@ -413,7 +413,7 @@ export const getLegal = cache(async (slug: string) => {
 });
 
 export function withReadingTime(article: Article) {
-  return { ...article, minutes: readingTime(articleText(article.blocks)) };
+  return { ...article, minutes: readingTime(articlePlainText(article)) };
 }
 
 export function relatedArticles(articles: Article[], slug: string, category: string) {

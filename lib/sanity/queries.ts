@@ -12,6 +12,10 @@ export const collectionQuery: Record<string, string> = {
     title,
     "slug": coalesce(slug.current, slug),
     excerpt, featured, publishedAt, author, content, seo,
+    "body": body[]{
+      ...,
+      _type == "image" => { ..., "url": asset->url, "dimensions": asset->metadata.dimensions }
+    },
     "category": category->{name, slug, color},
     ${image("cover")}
   }`,

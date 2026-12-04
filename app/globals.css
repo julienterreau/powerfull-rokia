@@ -520,9 +520,12 @@ p { margin: 0; }
   justify-content: center;
 }
 .wc h3 { font-size: 24px; margin: 24px 0 0; }
-.lc { overflow: hidden; }
-.lc .im { height: 170px; position: relative; }
-.lc .bd { padding: 26px; }
+.lc { background: transparent; border: 0; border-radius: 0; display: block; }
+.lc .im { aspect-ratio: 16 / 10; position: relative; overflow: hidden; border-radius: 20px; background: var(--em); }
+.lc .im img { transition: transform 0.5s ease; }
+.lc:hover .im img { transform: scale(1.04); }
+.lc:hover h3 { color: var(--em); }
+.lc .bd { padding: 20px 2px 0; }
 .tg { font-size: 12px; font-weight: 600; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; }
 .lc h3 { font-size: 22px; margin: 10px 0 0; line-height: 1.25; }
 .lc p { font-size: 14px; margin-top: 8px; }
@@ -1015,6 +1018,17 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 40px; }
 .article .body { margin-top: 36px; }
 .article .body p { font-size: 17px; line-height: 1.75; color: var(--t2); margin-top: 16px; }
 .article .body h2 { font-size: 32px; margin-top: 36px; }
+.article .body h3 { font-size: 24px; margin-top: 28px; }
+.article .body ul, .article .body ol { margin-top: 16px; padding-left: 22px; font-size: 17px; line-height: 1.75; color: var(--t2); }
+.article .body ul { list-style: disc; }
+.article .body ol { list-style: decimal; }
+.article .body li + li { margin-top: 6px; }
+.article .body a { color: var(--em); text-decoration: underline; text-underline-offset: 3px; }
+.article .body .media { margin: 28px 0 0; border-radius: 18px; overflow: hidden; }
+.article .body .media img { display: block; width: 100%; height: auto; }
+.article .body .media figcaption { padding: 10px 4px 0; font-size: 14px; color: var(--t2); text-align: center; }
+.article .body .frame { aspect-ratio: 16 / 9; }
+.article .body .frame iframe { width: 100%; height: 100%; border: 0; }
 .article blockquote.pull {
   margin: 28px 0;
   padding-left: 22px;
@@ -1164,7 +1178,7 @@ button.th { display: block; width: 100%; border: 0; padding: 0; cursor: pointer;
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .strip .c, .call-btn::after { animation: none; }
-  .lift, .bar2 i, .nav2, .nav-cta { transition: none; }
+  .lift, .bar2 i, .nav2, .nav-cta, .lc .im img { transition: none; }
   .lift:hover, .nav-cta:hover { transform: none; }
   .wv.play i { animation: none; }
 }

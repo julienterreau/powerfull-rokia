@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PostContent } from "@/components/blog/PostContent";
+import { RichContent } from "@/components/blog/RichContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { getArticle, getArticles, getGlobal, withReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/utils";
@@ -13,7 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return {};
-  return { title: article.seo.metaTitle, description: article.seo.metaDescription, openGraph: { type: "article", title: article.seo.metaTitle, description: article.seo.metaDescription } };
+  const images = article.coverUrl ? [{ url: `${article.coverUrl}?auto=format&w=1200&h=630&fit=crop`, width: 1200, height: 630, alt: article.coverAlt }] : undefined;
+  return { title: article.seo.metaTitle, description: article.seo.metaDescription, openGraph: { type: "article", title: article.seo.metaTitle, description: article.seo.metaDescription, images } };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -29,6 +32,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     datePublished: article.publishedAt,
     author: { "@type": "Organization", name: article.author },
     description: article.excerpt,
+    ...(article.coverUrl ? { image: article.coverUrl } : {}),
   };
 
   return (
@@ -36,7 +40,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <PageHero global={global} crumb={article.category} eyebrow={article.category} title={article.title} lead={`${formatDate(article.publishedAt)} · ${detailed.minutes} min de lecture`} />
       <section style={{ padding: "0 0 110px" }}>
         <div className="c article">
-          <PostContent blocks={article.blocks} />
+          {article.coverUrl ? (
+            <div className="cover">
+              <Image src={`${article.coverUrl}?auto=format&w=1520`} alt={article.coverAlt} fill priority sizes="(min-width: 800px) 760px, 100vw" style={{ objectFit: "cover" }} unoptimized />
+            </div>
+          ) : null}
+          {article.body ? <RichContent body={article.body} /> : <PostContent blocks={article.blocks} />}
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />

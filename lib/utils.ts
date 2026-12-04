@@ -13,6 +13,20 @@ export function articleText(blocks: { type: string; text?: string; translation?:
     .join(" ");
 }
 
+type PlainSpan = { text?: unknown };
+type PlainRich = { _type: string; children?: unknown; caption?: unknown; title?: unknown };
+
+/** Plain text of an article, from its rich body when set, otherwise from its legacy blocks. */
+export function articlePlainText(article: { blocks: Parameters<typeof articleText>[0]; body?: PlainRich[] | null }) {
+  if (!article.body?.length) return articleText(article.blocks);
+  return article.body
+    .map((block) => {
+      if (block._type === "block" && Array.isArray(block.children)) return (block.children as PlainSpan[]).map((child) => String(child.text || "")).join("");
+      return String(block.caption || block.title || "");
+    })
+    .join(" ");
+}
+
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 }
@@ -28,7 +42,7 @@ export function formatRelative(iso: string, now = Date.now()) {
 }
 
 export function youtubeId(url: string) {
-  const match = url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
+  const match = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
   return match?.[1] ?? null;
 }
 

@@ -1,4 +1,4 @@
-import type { Article, Block, ButtonVariant, Cta, HomeSection, Video } from "@/content/types";
+import type { Article, Block, ButtonVariant, Cta, HomeSection, RichBlock, Video } from "@/content/types";
 
 type Row = Record<string, unknown>;
 type LinkRow = { label?: string | null; url?: string | null; variant?: string | null };
@@ -57,8 +57,11 @@ export function articleBlocks(rows: unknown): Block[] {
     switch (block.blockType) {
       case "paragraph":
         return [{ type: "paragraph", text: text(block, "text") }];
-      case "heading":
-        return [{ type: "heading", text: text(block, "text") }];
+      case "heading": {
+        const value = text(block, "text");
+        // A long or multi-line "heading" is body text picked with the wrong type: show it as a paragraph.
+        return [/\n/.test(value.trim()) || value.length > 140 ? { type: "paragraph", text: value } : { type: "heading", text: value }];
+      }
       case "quote":
         return [{ type: "quote", text: text(block, "text") }];
       case "verse":
@@ -68,7 +71,8 @@ export function articleBlocks(rows: unknown): Block[] {
       case "note":
         return [{ type: "note", text: text(block, "text") }];
       default:
-        return [];
+        // A block saved without a type still holds text: never drop it silently.
+        return text(block, "text").trim() ? [{ type: "paragraph", text: text(block, "text") }] : [];
     }
   });
 }
@@ -129,6 +133,12 @@ export function homeSections(rows: unknown): HomeSection[] {
   });
 }
 
+function richBody(value: unknown): RichBlock[] | null {
+  if (!Array.isArray(value)) return null;
+  const rows = value.filter((row): row is RichBlock => Boolean(row) && typeof row === "object" && typeof (row as RichBlock)._type === "string");
+  return rows.length > 0 ? rows : null;
+}
+
 export function toArticle(doc: Row): Article {
   const seo = (doc.seo || {}) as { metaTitle?: string; metaDescription?: string };
   return {
@@ -143,6 +153,7 @@ export function toArticle(doc: Row): Article {
     publishedAt: text(doc, "publishedAt") || new Date().toISOString(),
     author: text(doc, "author") || "Powerfull Rokia",
     blocks: articleBlocks(doc.content),
+    body: richBody(doc.body),
     seo: { metaTitle: seo.metaTitle || text(doc, "title"), metaDescription: seo.metaDescription || text(doc, "excerpt") },
   };
 }

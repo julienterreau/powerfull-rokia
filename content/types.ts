@@ -250,8 +250,12 @@ export type Article = {
   publishedAt: string;
   author: string;
   blocks: Block[];
+  /** Portable Text from Sanity's « Contenu » field; preferred over `blocks` when present. */
+  body?: RichBlock[] | null;
   seo: Seo;
 };
+
+export type RichBlock = { _type: string; _key?: string; [key: string]: unknown };
 
 export type BlogPageContent = {
   seo: Seo;

@@ -37,6 +37,8 @@ const contentBlock = defineType({
       name: "blockType",
       title: "Type",
       type: "string",
+      initialValue: "paragraph",
+      validation: (rule) => rule.required(),
       options: {
         list: [
           { title: "Paragraphe", value: "paragraph" },
@@ -195,8 +197,76 @@ const imageField = (name: string, title: string) =>
     fields: [defineField({ name: "alt", title: "Texte alternatif", type: "string" })],
   });
 
+const youtubeEmbed = defineType({
+  name: "youtubeEmbed",
+  title: "Vidéo YouTube",
+  type: "object",
+  fields: [
+    defineField({
+      name: "url",
+      title: "Lien YouTube",
+      type: "string",
+      description: "Collez l'adresse de la vidéo (youtube.com/watch?v=…, youtu.be/…, Shorts).",
+      validation: (rule) =>
+        rule.required().custom((value) => (typeof value === "string" && /(?:v=|youtu\.be\/|embed\/|shorts\/)[\w-]{11}/.test(value) ? true : "Adresse YouTube non reconnue.")),
+    }),
+    defineField({ name: "title", title: "Titre de la vidéo", type: "string", description: "Optionnel, pour l'accessibilité." }),
+  ],
+  preview: {
+    select: { title: "title", subtitle: "url" },
+    prepare: ({ title, subtitle }) => ({ title: title || "Vidéo YouTube", subtitle }),
+  },
+});
+
+const richBody = defineField({
+  name: "body",
+  title: "Contenu",
+  type: "array",
+  description: "Texte de l'article. Le bouton « + » de la barre d'outils insère une image ou une vidéo YouTube.",
+  of: [
+    defineArrayMember({
+      type: "block",
+      styles: [
+        { title: "Normal", value: "normal" },
+        { title: "Titre", value: "h2" },
+        { title: "Sous-titre", value: "h3" },
+        { title: "Citation", value: "blockquote" },
+      ],
+      lists: [
+        { title: "Puces", value: "bullet" },
+        { title: "Numéros", value: "number" },
+      ],
+      marks: {
+        decorators: [
+          { title: "Gras", value: "strong" },
+          { title: "Italique", value: "em" },
+        ],
+        annotations: [
+          defineArrayMember({
+            name: "link",
+            title: "Lien",
+            type: "object",
+            fields: [defineField({ name: "href", title: "Adresse", type: "string", validation: (rule) => rule.required() })],
+          }),
+        ],
+      },
+    }),
+    defineArrayMember({
+      type: "image",
+      title: "Image",
+      options: { hotspot: true },
+      fields: [
+        defineField({ name: "alt", title: "Texte alternatif", type: "string" }),
+        defineField({ name: "caption", title: "Légende", type: "string" }),
+      ],
+    }),
+    defineArrayMember({ type: "youtubeEmbed" }),
+  ],
+});
+
 export const schemaTypes = [
   linkItem,
+  youtubeEmbed,
   labeledText,
   seoFields,
   contentBlock,
@@ -305,9 +375,20 @@ export const schemaTypes = [
         description: "Court texte affiché sur les cartes et dans les listes d'articles.",
         validation: (rule) => rule.required().max(220),
       }),
-      imageField("cover", "Image"),
+      defineField({
+        ...imageField("cover", "Image de couverture"),
+        description: "Affichée sur la page d'accueil, dans la liste du blog et en haut de l'article.",
+      }),
       defineField({ name: "category", title: "Catégorie", type: "reference", to: [{ type: "category" }], validation: (rule) => rule.required() }),
-      defineField({ name: "content", title: "Contenu", type: "array", of: [defineArrayMember({ type: "contentBlock" })] }),
+      richBody,
+      defineField({
+        name: "content",
+        title: "Ancien contenu (blocs)",
+        type: "array",
+        description: "Ancien format. Il n'est affiché que si « Contenu » est vide : recopiez le texte dans « Contenu » puis videz ce champ.",
+        of: [defineArrayMember({ type: "contentBlock" })],
+        hidden: ({ value }) => !Array.isArray(value) || value.length === 0,
+      }),
       defineField({ name: "featured", title: "À la une", type: "boolean" }),
       defineField({ name: "author", title: "Auteur", type: "string" }),
       defineField({ name: "publishedAt", title: "Date", type: "datetime", validation: (rule) => rule.required() }),
