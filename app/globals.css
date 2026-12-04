@@ -623,6 +623,7 @@ p { margin: 0; }
 
 .visitor-map { padding: 40px 0; text-align: center; }
 .visitor-map .c { display: flex; justify-content: center; }
+.visitor-globe { width: 260px; max-width: 100%; }
 
 footer { border-top: 1px solid var(--line); padding: 56px 0 40px; }
 .fg { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
