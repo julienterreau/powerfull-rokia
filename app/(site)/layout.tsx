@@ -52,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="fr" className={`${fraunces.variable} ${inter.variable}`}>
-      <body>
+      <body data-origin="powerfullrokia.link-julien-terrau-certified-2026">
         <a className="skip" href="#contenu">
           Aller au contenu
         </a>

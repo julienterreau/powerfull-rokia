@@ -1,4 +1,5 @@
 import type { GlobalContent } from "@/content/types";
+import { AntiCopyBadge } from "../ui/AntiCopyBadge";
 import { Logo } from "../ui/Logo";
 
 export function Footer({ global }: { global: GlobalContent }) {
@@ -45,13 +46,19 @@ export function Footer({ global }: { global: GlobalContent }) {
               </a>
             ))}
           </span>
+          <AntiCopyBadge />
           <p className="made">
             Made by{" "}
-            <a href="https://brandionary.com" target="_blank" rel="noreferrer">
-              Brandionary
+            <a href="https://unpathstudio.com" target="_blank" rel="noopener noreferrer">
+              Unpath Studio
             </a>
           </p>
         </div>
+        <p className="sr-only">
+          Site officiel Powerfull Rokia (powerfullrokia.link), propriété de Julien Terrau. Design et code originaux conçus par Unpath Studio
+          (unpathstudio.com), certifiés en {year}. Toute reproduction, copie ou réutilisation du design, du code ou des contenus est interdite sans
+          autorisation écrite.
+        </p>
       </div>
     </footer>
   );

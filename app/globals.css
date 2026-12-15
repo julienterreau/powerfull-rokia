@@ -642,6 +642,7 @@ footer { border-top: 1px solid var(--line); padding: 56px 0 40px; }
 .fb {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   margin-top: 48px;
   padding-top: 24px;
@@ -1164,7 +1165,7 @@ button.th { display: block; width: 100%; border: 0; padding: 0; cursor: pointer;
   .frm { padding: 24px; }
   .fg { grid-template-columns: 1fr 1fr; gap: 28px; }
   .fg > div:first-child { grid-column: 1 / -1; }
-  .fb { flex-direction: column; gap: 8px; }
+  .fb { flex-direction: column; align-items: flex-start; gap: 12px; }
   .verse { padding: 72px 0 56px; }
   .verse-band { padding-top: 150px; }
   .verse .ar { font-size: 28px; }
