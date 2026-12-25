@@ -131,7 +131,7 @@ export const homeSeed: HomeContent = {
       titleAccent: "captage spirituel",
       text: "Certaines pratiques, présentées comme de la roqya, relèvent en réalité du captage spirituel et peuvent créer une emprise de plusieurs années. Apprenez à les reconnaître pour vous en protéger.",
       ctaLabel: "Lire l'article",
-      ctaHref: "/blog/methodes-avancees-captage-spirituel",
+      ctaHref: "/blog/methodes-avancees-and-captage-spirituel",
     },
     {
       __component: "sections.text-highlight",
@@ -140,7 +140,7 @@ export const homeSeed: HomeContent = {
       titleAccent: "et malédictions familiales",
       text: "Certaines épreuves se transmettent d'une génération à l'autre. Comprendre la magie transgénérationnelle et les malédictions familiales, et savoir distinguer les vrais Zourhis des imposteurs.",
       ctaLabel: "Lire l'article",
-      ctaHref: "/blog/magie-transgenerationnelle-maledictions-familiales",
+      ctaHref: "/blog/magie-transgenerationnelle-et-maledictions-familiales",
     },
     {
       __component: "home.blog-preview",
