@@ -3,9 +3,13 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PostContent } from "@/components/blog/PostContent";
 import { RichContent } from "@/components/blog/RichContent";
+import { DonateButton } from "@/components/layout/DonateButton";
 import { PageHero } from "@/components/layout/PageHero";
 import { getArticle, getArticles, getGlobal, withReadingTime } from "@/lib/content";
 import { formatDate } from "@/lib/utils";
+
+/** The article that asks for donations shows the donate button at the end of its content. */
+const DONATE_ARTICLE_SLUG = "faire-un-don";
 
 export function generateStaticParams() {
   return getArticles().then((articles) => articles.map((article) => ({ slug: article.slug })));
@@ -47,6 +51,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           ) : null}
           {article.excerpt ? <p className="chapo">{article.excerpt}</p> : null}
           {article.body ? <RichContent body={article.body} /> : <PostContent blocks={article.blocks} />}
+          {article.slug === DONATE_ARTICLE_SLUG ? (
+            <div className="article-don">
+              <DonateButton />
+            </div>
+          ) : null}
         </div>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
