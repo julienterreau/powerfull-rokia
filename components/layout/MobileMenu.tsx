@@ -9,6 +9,7 @@ import type { LinkItem } from "@/content/types";
 import { isActive } from "@/lib/utils";
 import { MenuIcon } from "../ui/icons";
 import { Logo } from "../ui/Logo";
+import { DonateButton } from "./DonateButton";
 import { useUiStore } from "@/lib/stores/ui";
 
 export function MobileMenu({ items, siteName, cta }: { items: LinkItem[]; siteName: string; cta: string }) {
@@ -91,9 +92,12 @@ export function MobileMenu({ items, siteName, cta }: { items: LinkItem[]; siteNa
                       </Link>
                     ))}
                   </nav>
-                  <Link className="btn bg" href="/diagnostic" onClick={closeMenu}>
-                    {cta}
-                  </Link>
+                  <div className="menu-actions">
+                    <DonateButton full />
+                    <Link className="btn bg" href="/diagnostic" onClick={closeMenu}>
+                      {cta}
+                    </Link>
+                  </div>
                 </motion.div>
               ) : null}
             </AnimatePresence>,

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { GlobalContent } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { Logo } from "../ui/Logo";
+import { DonateButton } from "./DonateButton";
 import { MobileMenu } from "./MobileMenu";
 import { NavPill } from "./NavPill";
 
@@ -37,10 +38,13 @@ export function Header({ global }: { global: GlobalContent }) {
       <div className={cn("nav-row", !compact && "c")}>
         <Logo name={global.siteName} light={!compact} />
         <NavPill items={compact ? compactMenu : topMenu} />
-        <a className="btn nav-cta bg" href="/diagnostic">
-          Faire le diagnostic
-        </a>
-        <MobileMenu items={global.menu} siteName={global.siteName} cta="Faire le diagnostic" />
+        <div className="nav-actions">
+          <DonateButton />
+          <a className="btn nav-cta bg" href="/diagnostic">
+            Faire le diagnostic
+          </a>
+          <MobileMenu items={global.menu} siteName={global.siteName} cta="Faire le diagnostic" />
+        </div>
       </div>
     </header>
   );

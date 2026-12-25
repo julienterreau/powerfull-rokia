@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { CallWidget } from "@/components/layout/CallWidget";
+import { DonateButton } from "@/components/layout/DonateButton";
 import { VisitorMap } from "@/components/layout/VisitorMap";
 import { getGlobal } from "@/lib/content";
 import { Toaster } from "sonner";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <VisitorMap />
         <Footer global={global} />
         <CallWidget enabled={global.callWidgetEnabled} />
+        <DonateButton className="don-float" />
         <Toaster position="top-center" richColors offset={96} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
