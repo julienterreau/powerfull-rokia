@@ -1,4 +1,5 @@
 import type { LatestVideosSection, Video } from "@/content/types";
+import { PLAYLIST_PATH } from "@/lib/playlist/defaults";
 import { formatRelative, youtubeSubscribeUrl } from "@/lib/utils";
 import { LiveStream } from "../videos/LiveStream";
 import { Button } from "../ui/Button";
@@ -26,6 +27,7 @@ export function LatestVideos({ data, videos }: { data: LatestVideosSection; vide
           </div>
           <h3 className="mt-[18px] font-sans text-[22px] font-semibold tracking-normal">Le direct de la chaîne</h3>
           <span className="meta mt-1.5 block">Quand Julien est en ligne</span>
+          <Button className="mt-6" label="Débloquer la playlist des abonnés" url={PLAYLIST_PATH} variant="outline" />
         </div>
         <div className="flex min-h-full flex-col">
           {items.map((video) => (

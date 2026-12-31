@@ -4,7 +4,7 @@ import { PostContent } from "@/components/blog/PostContent";
 import { PageHero } from "@/components/layout/PageHero";
 import { getGlobal, getLegal } from "@/lib/content";
 
-const reserved = new Set(["a-propos", "diagnostic", "blog", "videos", "temoignages", "contact", "mentions-legales", "confidentialite"]);
+const reserved = new Set(["a-propos", "diagnostic", "blog", "videos", "temoignages", "contact", "mentions-legales", "confidentialite", "playlist-abonnes"]);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

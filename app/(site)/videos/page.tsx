@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
+import { PlaylistTeaser } from "@/components/playlist/PlaylistTeaser";
 import { Button } from "@/components/ui/Button";
 import { ChannelLive } from "@/components/videos/FeaturedVideo";
 import { SubscribeBanner } from "@/components/videos/SubscribeBanner";
@@ -23,6 +24,7 @@ export default async function VideosPage({ searchParams }: { searchParams: Promi
       <section style={{ padding: "0 0 110px" }}>
         <div className="c">
           <ChannelLive kicker={page.latestLabel} watchLabel={page.watchLabel} channelUrl={global.youtubeUrl} />
+          <PlaylistTeaser />
           <VideoGrid videos={filtered} />
           <div style={{ textAlign: "center", marginTop: 44 }}>
             <Button label={page.allLabel} url={page.allUrl} variant="outline" />

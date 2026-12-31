@@ -1,4 +1,5 @@
 import type { GlobalContent } from "@/content/types";
+import { PLAYLIST_PATH } from "@/lib/playlist/defaults";
 import { AntiCopyBadge } from "../ui/AntiCopyBadge";
 import { Logo } from "../ui/Logo";
 
@@ -19,6 +20,7 @@ export function Footer({ global }: { global: GlobalContent }) {
                 {item.label}
               </a>
             ))}
+            {global.discover.some((item) => item.url === PLAYLIST_PATH) ? null : <a href={PLAYLIST_PATH}>Playlist abonnés</a>}
           </div>
           <div>
             <h2>À propos</h2>

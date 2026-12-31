@@ -8,3 +8,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - '@react-email/render@2.3.3'
+  - react-email@6.11.24

@@ -26,3 +26,12 @@ export const diagnosticSchema = diagnosticIdentity.extend({
 export type ContactInput = z.infer<typeof contactSchema>;
 export type NewsletterInput = z.infer<typeof newsletterSchema>;
 export type DiagnosticInput = z.infer<typeof diagnosticSchema>;
+
+export const playlistSubscribeSchema = z.object({
+  firstName: z.string().trim().min(1, "Indiquez votre prénom.").max(60, "Ce prénom est trop long."),
+  email: z.string().trim().toLowerCase().email("Indiquez un e-mail valide.").max(254),
+  consent: z.literal(true, { errorMap: () => ({ message: "Cochez la case pour recevoir le lien d'accès." }) }),
+  company: z.string().max(0).optional().or(z.literal("")),
+});
+
+export type PlaylistSubscribeInput = z.infer<typeof playlistSubscribeSchema>;

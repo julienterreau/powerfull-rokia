@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { PLAYLIST_DEFAULTS } from "../../lib/playlist/defaults";
 
 const linkItem = defineType({
   name: "linkItem",
@@ -262,6 +263,144 @@ const richBody = defineField({
     }),
     defineArrayMember({ type: "youtubeEmbed" }),
   ],
+});
+
+export const SUBSCRIBER_STATUSES = [
+  { title: "En attente", value: "pending" },
+  { title: "Confirmé", value: "confirmed" },
+];
+
+/**
+ * A person who asked for the subscribers' playlist. The site writes every field;
+ * in the Studio only the status can be changed. Documents are created by the API
+ * with an id starting with "subscriber." so that they are never publicly readable.
+ * Unsubscribing deletes the document and adds the address's hash to the opt-out list;
+ * documents without any interaction for 3 years are deleted.
+ */
+const subscriber = defineType({
+  name: "subscriber",
+  title: "Inscrit",
+  type: "document",
+  liveEdit: true,
+  fields: [
+    defineField({ name: "firstName", title: "Prénom", type: "string", readOnly: true }),
+    defineField({ name: "email", title: "E-mail", type: "string", readOnly: true }),
+    defineField({
+      name: "status",
+      title: "Statut",
+      type: "string",
+      options: { list: SUBSCRIBER_STATUSES, layout: "radio", direction: "horizontal" },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "consent",
+      title: "Consentement",
+      type: "object",
+      readOnly: true,
+      fields: [
+        defineField({ name: "given", title: "Accepté", type: "boolean" }),
+        defineField({ name: "text", title: "Texte accepté", type: "text", rows: 3 }),
+        defineField({ name: "at", title: "Accepté le", type: "datetime" }),
+      ],
+    }),
+    defineField({ name: "subscribedAt", title: "Inscrit le", type: "datetime", readOnly: true }),
+    defineField({ name: "confirmedAt", title: "Confirmé le", type: "datetime", readOnly: true }),
+    defineField({ name: "source", title: "Origine", type: "string", readOnly: true, options: { list: [{ title: "Playlist abonnés", value: "playlist" }] } }),
+    defineField({ name: "tokenHash", title: "Lien", type: "string", hidden: true, readOnly: true }),
+    defineField({ name: "tokenExpiresAt", title: "Lien valable jusqu'au", type: "datetime", hidden: true, readOnly: true }),
+    defineField({ name: "lastEmailAt", title: "Dernier e-mail", type: "datetime", hidden: true, readOnly: true }),
+    defineField({ name: "lastSeenAt", title: "Dernière visite de la playlist", type: "datetime", readOnly: true }),
+  ],
+  orderings: [{ title: "Date d'inscription", name: "subscribedAtDesc", by: [{ field: "subscribedAt", direction: "desc" }] }],
+  preview: {
+    select: { firstName: "firstName", email: "email", status: "status" },
+    prepare: ({ firstName, email, status }) => ({
+      title: firstName ? `${firstName} — ${email}` : email,
+      subtitle: SUBSCRIBER_STATUSES.find((item) => item.value === status)?.title ?? status,
+    }),
+  },
+});
+
+/**
+ * Opt-out list: the SHA-256 hash of an address that unsubscribed, so that it is never written
+ * to again. Nothing else is kept. Signing up again and confirming removes the entry.
+ */
+const emailSuppression = defineType({
+  name: "emailSuppression",
+  title: "Adresse en opposition",
+  type: "document",
+  liveEdit: true,
+  readOnly: true,
+  fields: [
+    defineField({ name: "emailHash", title: "Empreinte de l'e-mail (SHA-256)", type: "string" }),
+    defineField({ name: "addedAt", title: "Ajoutée le", type: "datetime" }),
+  ],
+  orderings: [{ title: "Date", name: "addedAtDesc", by: [{ field: "addedAt", direction: "desc" }] }],
+  preview: {
+    select: { addedAt: "addedAt", hash: "emailHash" },
+    prepare: ({ addedAt, hash }) => ({
+      title: addedAt ? `Désinscription du ${new Date(addedAt).toLocaleDateString("fr-FR")}` : "Adresse en opposition",
+      subtitle: hash ? `${String(hash).slice(0, 16)}…` : undefined,
+    }),
+  },
+});
+
+const subscriberPage = defineType({
+  name: "subscriberPage",
+  title: "Page Playlist abonnés",
+  type: "document",
+  groups: [
+    { name: "page", title: "Page", default: true },
+    { name: "email", title: "E-mail de confirmation" },
+  ],
+  fields: [
+    defineField({ name: "title", title: "Titre", type: "string", group: "page", initialValue: PLAYLIST_DEFAULTS.title }),
+    defineField({
+      name: "intro",
+      title: "Texte d'introduction",
+      type: "text",
+      rows: 4,
+      group: "page",
+      initialValue: PLAYLIST_DEFAULTS.intro,
+    }),
+    defineField({
+      name: "playlistId",
+      title: "Playlist YouTube",
+      type: "string",
+      group: "page",
+      description: "Collez l'adresse de la playlist (youtube.com/playlist?list=…) ou seulement son identifiant. Une playlist « non répertoriée » fonctionne.",
+      validation: (rule) =>
+        rule.custom((value) => (!value || /(?:list=)?[A-Za-z0-9_-]{12,}/.test(value) ? true : "Adresse de playlist non reconnue.")),
+    }),
+    defineField({
+      name: "channel",
+      title: "Chaîne YouTube",
+      type: "string",
+      group: "page",
+      description: "Adresse de la chaîne ou @identifiant, pour le bouton « S'abonner à la chaîne YouTube ».",
+      initialValue: PLAYLIST_DEFAULTS.channel,
+    }),
+    defineField({
+      name: "consentLabel",
+      title: "Texte de la case de consentement",
+      type: "text",
+      rows: 3,
+      group: "page",
+      description: "Ce texte exact est enregistré avec chaque inscription.",
+      initialValue: PLAYLIST_DEFAULTS.consentLabel,
+    }),
+    defineField({ name: "emailSubject", title: "Objet de l'e-mail", type: "string", group: "email", initialValue: PLAYLIST_DEFAULTS.emailSubject }),
+    defineField({
+      name: "emailText",
+      title: "Texte de l'e-mail",
+      type: "text",
+      rows: 5,
+      group: "email",
+      description: "Placé avant le bouton « Débloquer la playlist ». Le prénom est ajouté en salutation.",
+      initialValue: PLAYLIST_DEFAULTS.emailText,
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Page Playlist abonnés" }) },
 });
 
 export const schemaTypes = [
@@ -615,4 +754,7 @@ export const schemaTypes = [
       defineField({ name: "seo", title: "SEO", type: "seoFields" }),
     ],
   }),
+  subscriber,
+  emailSuppression,
+  subscriberPage,
 ];

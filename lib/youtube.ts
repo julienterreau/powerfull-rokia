@@ -3,7 +3,7 @@ import type { Video } from "@/content/types";
 export const YOUTUBE_CHANNEL_ID = "UCcIgdsC0beKK-DxYaMtjTRg";
 export const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@POWERFULLROKIA";
 
-const gradients = [
+export const VIDEO_GRADIENTS = [
   "linear-gradient(150deg,#1E6650,#0C3229)",
   "linear-gradient(150deg,#C9A866,#8E6B2F)",
   "linear-gradient(150deg,#2B4A44,#16302B)",
@@ -44,7 +44,7 @@ export async function fetchYoutubeVideos(): Promise<Video[]> {
         youtubeUrl: `https://www.youtube.com/watch?v=${id}`,
         duration: "",
         category: "Chaîne",
-        gradient: gradients[index % gradients.length],
+        gradient: VIDEO_GRADIENTS[index % VIDEO_GRADIENTS.length],
         thumbnailUrl: thumb?.[1] ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
         featured: false,
         publishedAt: field(entry, "published") || new Date().toISOString(),
