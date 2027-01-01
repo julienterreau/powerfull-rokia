@@ -36,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: global.seo.metaTitle, template: `%s · ${global.siteName}` },
     description: global.seo.metaDescription,
     openGraph: { title: global.seo.metaTitle, description: global.seo.metaDescription, locale: "fr_FR", type: "website" },
+    // Google Search Console ownership proof (needed for the Google sign-in verification).
+    verification: { google: "DG3ee5dG8A-BFZe-zucTK-CTgH0LYE5EZpxtnlpS4Fk" },
   };
 }
 
