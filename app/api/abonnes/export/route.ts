@@ -9,8 +9,6 @@ import { safeEqual } from "@/lib/playlist/tokens";
  * - fallback for curl: `?secret=EXPORT_SECRET` or the `x-export-secret` header.
  */
 
-const STATUS_LABELS: Record<string, string> = { pending: "En attente", confirmed: "Confirmé" };
-
 async function authorized(request: NextRequest) {
   const exportSecret = process.env.EXPORT_SECRET || "";
   const given = request.nextUrl.searchParams.get("secret") || request.headers.get("x-export-secret") || "";
@@ -28,17 +26,27 @@ function cell(value: string) {
 }
 
 function toCsv(subscribers: Subscriber[]) {
-  const header = ["Prénom", "E-mail", "Statut", "Inscrit le", "Confirmé le", "Dernière visite", "Consentement", "Texte du consentement", "Consentement donné le"];
+  const header = [
+    "E-mail",
+    "Prénom",
+    "Premier accès le",
+    "Abonnement YouTube vérifié le",
+    "Accès validé par l'admin",
+    "Dernière visite",
+    "Annonces par e-mail",
+    "Texte accepté",
+    "Accord donné le",
+  ];
   const rows = subscribers.map((item) => [
-    item.firstName ?? "",
     item.email,
-    STATUS_LABELS[item.status] ?? item.status,
+    item.firstName ?? "",
     date(item.subscribedAt),
-    date(item.confirmedAt),
+    date(item.youtubeVerifiedAt),
+    item.manualAccess ? "Oui" : "Non",
     date(item.lastSeenAt),
-    item.consent?.given ? "Oui" : "Non",
-    item.consent?.text ?? "",
-    date(item.consent?.at),
+    item.newsletter ? "Oui" : "Non",
+    item.newsletter ? (item.consent?.text ?? "") : "",
+    item.newsletter ? date(item.consent?.at) : "",
   ]);
   // Semicolons and a BOM: opens correctly in Excel set to French.
   return "\uFEFF" + [header, ...rows].map((row) => row.map(cell).join(";")).join("\r\n");

@@ -20,8 +20,8 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
           <div className="frm pl-notice">
             {params.ok ? (
               <>
-                <p role="status">C&apos;est fait : votre inscription est supprimée (prénom, consentement, dates) et vous ne recevrez plus d&apos;e-mails de Powerfull Rokia. Seule une empreinte de votre adresse est gardée dans notre liste d&apos;opposition, pour ne plus jamais vous écrire.</p>
-                <p>Vous pouvez vous réinscrire à tout moment depuis la page de la playlist.</p>
+                <p role="status">C&apos;est fait : vous ne recevrez plus d&apos;e-mails de Powerfull Rokia. Votre accord est effacé, et seule une empreinte de votre adresse est gardée dans notre liste d&apos;opposition, pour ne plus jamais vous écrire. Si vous aviez débloqué la playlist, votre accès est conservé.</p>
+                <p>Vous pourrez redemander les annonces à tout moment depuis la page de la playlist.</p>
                 <Button label="Retour à l'accueil" url="/" variant="outline" />
               </>
             ) : params.erreur || !token ? (
@@ -34,7 +34,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
             ) : (
               <form method="post" action="/api/abonnes/desinscription">
                 <input type="hidden" name="token" value={token} />
-                <p>Votre inscription sera supprimée, vous ne recevrez plus d&apos;e-mails de notre part et l&apos;accès à la playlist des abonnés sera retiré.</p>
+                <p>Vous ne recevrez plus d&apos;e-mails de notre part et votre accord sera effacé. Si vous avez débloqué la playlist des abonnés, vous y gardez accès.</p>
                 <button className="btn bp" type="submit">
                   Confirmer la désinscription
                 </button>

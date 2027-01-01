@@ -5,7 +5,7 @@ import { VideoCard } from "./VideoCard";
 
 export function ChannelLive({ kicker, watchLabel, channelUrl }: { kicker: string; watchLabel: string; channelUrl: string }) {
   return (
-    <article className="vfeat">
+    <article className="vfeat" id="direct">
       <div className="th">
         <LiveStream className="absolute inset-0 size-full border-0" />
       </div>

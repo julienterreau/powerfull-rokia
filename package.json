@@ -26,7 +26,6 @@
     "next-sanity": "^13.3.4",
     "react": "^19.2.9",
     "react-dom": "^19.2.9",
-    "react-email": "^6.11.24",
     "react-hook-form": "^7.90.0",
     "resend": "^6.51.2",
     "sanity": "^6.20.0",

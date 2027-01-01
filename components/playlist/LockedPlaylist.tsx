@@ -1,38 +1,27 @@
-import type { PlaylistThumb } from "@/lib/playlist/content";
 import { VIDEO_GRADIENTS } from "@/lib/youtube";
+import { LockIcon } from "../ui/icons";
 
 const TILES = 6;
 
-function LockIcon() {
-  return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="#E9D3A3" />
-      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke="#E9D3A3" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /**
- * Blurred preview of the playlist. Uses the real thumbnails when the playlist's feed answers,
- * otherwise plain tiles in the site's colours.
+ * Blurred preview of the playlist in the site's colours. Never the real thumbnails: they would
+ * give away the ids of the unlisted videos before access is granted.
  */
-export function LockedPlaylist({ thumbs }: { thumbs: PlaylistThumb[] }) {
-  const tiles = Array.from({ length: TILES }, (_, index) => thumbs[index] ?? null);
+export function LockedPlaylist({ label = "Playlist réservée aux abonnés", hint = "Abonnez-vous, puis vérifiez votre abonnement" }: { label?: string; hint?: string }) {
   return (
     <div className="pl-locked">
       <div className="pl-thumbs" aria-hidden>
-        {tiles.map((thumb, index) => (
-          <div className="pl-thumb" key={index} style={{ background: VIDEO_GRADIENTS[index % VIDEO_GRADIENTS.length] }}>
-            {thumb ? <img src={thumb.url} alt="" loading="lazy" /> : null}
-          </div>
+        {Array.from({ length: TILES }, (_, index) => (
+          <div className="pl-thumb" key={index} style={{ background: VIDEO_GRADIENTS[index % VIDEO_GRADIENTS.length] }} />
         ))}
       </div>
       <div className="pl-lock">
+        <div className="pat" aria-hidden />
         <span className="pl-lock-ic">
-          <LockIcon />
+          <LockIcon color="#E9D3A3" size={26} />
         </span>
-        <p>Playlist réservée aux abonnés</p>
-        <span>Débloquez-la avec votre e-mail</span>
+        <p>{label}</p>
+        <span>{hint}</span>
       </div>
     </div>
   );

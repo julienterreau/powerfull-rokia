@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { LinkItem } from "@/content/types";
 import { isActive } from "@/lib/utils";
-import { MenuIcon } from "../ui/icons";
+import { ChevronIcon, LockIcon, MenuIcon } from "../ui/icons";
 import { Logo } from "../ui/Logo";
 import { DonateButton } from "./DonateButton";
+import { VIDEO_LINKS, VIDEOS_URL, videosActive } from "./videoLinks";
 import { useUiStore } from "@/lib/stores/ui";
 
 export function MobileMenu({ items, siteName, cta }: { items: LinkItem[]; siteName: string; cta: string }) {
@@ -19,6 +20,12 @@ export function MobileMenu({ items, siteName, cta }: { items: LinkItem[]; siteNa
   const closeMenu = useUiStore((state) => state.closeMenu);
   const panel = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [videosOpen, setVideosOpen] = useState(false);
+  const subId = useId();
+
+  useEffect(() => {
+    if (open) setVideosOpen(videosActive(pathname));
+  }, [open, pathname]);
 
   useEffect(() => {
     closeMenu();
@@ -85,12 +92,43 @@ export function MobileMenu({ items, siteName, cta }: { items: LinkItem[]; siteNa
                     </button>
                   </div>
                   <nav className="menu-links" aria-label="Navigation mobile">
-                    {items.map((item, index) => (
-                      <Link key={item.url} href={item.url} className={isActive(pathname, item.url) ? "on" : undefined}>
-                        <em>{String(index + 1).padStart(2, "0")}</em>
-                        {item.label}
-                      </Link>
-                    ))}
+                    {items.map((item, index) =>
+                      item.url === VIDEOS_URL ? (
+                        <div key={item.url} className="menu-group">
+                          <button
+                            type="button"
+                            className={videosActive(pathname) ? "menu-toggle on" : "menu-toggle"}
+                            aria-expanded={videosOpen}
+                            aria-controls={subId}
+                            onClick={() => setVideosOpen((value) => !value)}
+                          >
+                            <em>{String(index + 1).padStart(2, "0")}</em>
+                            {item.label}
+                            <ChevronIcon size={16} />
+                          </button>
+                          <ul className="menu-sub" id={subId} hidden={!videosOpen}>
+                            {videosOpen
+                              ? VIDEO_LINKS.map((link) => {
+                                  const current = link.current?.(pathname) ?? false;
+                                  return (
+                                    <li key={link.url}>
+                                      <Link href={link.url} className={current ? "on" : undefined} aria-current={current ? "page" : undefined} onClick={closeMenu}>
+                                        {link.label}
+                                        {link.lock ? <LockIcon size={15} color="#E9D3A3" /> : null}
+                                      </Link>
+                                    </li>
+                                  );
+                                })
+                              : null}
+                          </ul>
+                        </div>
+                      ) : (
+                        <Link key={item.url} href={item.url} className={isActive(pathname, item.url) ? "on" : undefined}>
+                          <em>{String(index + 1).padStart(2, "0")}</em>
+                          {item.label}
+                        </Link>
+                      ),
+                    )}
                   </nav>
                   <div className="menu-actions">
                     <DonateButton full />

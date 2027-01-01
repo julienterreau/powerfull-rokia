@@ -1,12 +1,11 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Server-only helpers: signed cookie, unsubscribe links and the confirmation link token. */
+/** Server-only helpers: signed access cookie, unsubscribe links, Google round trip, rate-limit keys. */
 
 export const ACCESS_COOKIE = "pr_sub";
 export const ACCESS_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-export const CONFIRM_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-type Purpose = "access-cookie" | "unsubscribe" | "ip";
+type Purpose = "access-cookie" | "unsubscribe" | "google-oauth" | "ip";
 
 function masterSecret() {
   const secret = process.env.COOKIE_SECRET || "";
@@ -45,15 +44,6 @@ export function verify(purpose: Exclude<Purpose, "ip">, signed: string | undefin
   if (index <= 0) return null;
   const value = signed.slice(0, index);
   return safeEqual(signed.slice(index + 1), mac(purpose, value)) ? value : null;
-}
-
-/** Random token sent in the confirmation e-mail; only its hash is stored. */
-export function newConfirmToken() {
-  return randomBytes(32).toString("base64url");
-}
-
-export function hashToken(token: string) {
-  return createHash("sha256").update(token).digest("hex");
 }
 
 /** Rate-limit key derived from the IP: the IP itself is never kept, even in memory. */

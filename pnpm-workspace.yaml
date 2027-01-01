@@ -11,4 +11,3 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - '@react-email/render@2.3.3'
-  - react-email@6.11.24

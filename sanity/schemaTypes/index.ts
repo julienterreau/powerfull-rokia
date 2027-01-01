@@ -285,13 +285,8 @@ const subscriber = defineType({
   fields: [
     defineField({ name: "firstName", title: "Prénom", type: "string", readOnly: true }),
     defineField({ name: "email", title: "E-mail", type: "string", readOnly: true }),
-    defineField({
-      name: "status",
-      title: "Statut",
-      type: "string",
-      options: { list: SUBSCRIBER_STATUSES, layout: "radio", direction: "horizontal" },
-      validation: (rule) => rule.required(),
-    }),
+    // Legacy of the e-mail confirmation: every record is « confirmed » now.
+    defineField({ name: "status", title: "Statut", type: "string", hidden: true, readOnly: true, options: { list: SUBSCRIBER_STATUSES } }),
     defineField({
       name: "consent",
       title: "Consentement",
@@ -305,19 +300,36 @@ const subscriber = defineType({
     }),
     defineField({ name: "subscribedAt", title: "Inscrit le", type: "datetime", readOnly: true }),
     defineField({ name: "confirmedAt", title: "Confirmé le", type: "datetime", readOnly: true }),
-    defineField({ name: "source", title: "Origine", type: "string", readOnly: true, options: { list: [{ title: "Playlist abonnés", value: "playlist" }] } }),
+    defineField({ name: "source", title: "Origine", type: "string", readOnly: true, options: { list: [{ title: "Formulaire e-mail (ancien)", value: "playlist" }, { title: "Connexion Google", value: "google" }] } }),
     defineField({ name: "tokenHash", title: "Lien", type: "string", hidden: true, readOnly: true }),
     defineField({ name: "tokenExpiresAt", title: "Lien valable jusqu'au", type: "datetime", hidden: true, readOnly: true }),
     defineField({ name: "lastEmailAt", title: "Dernier e-mail", type: "datetime", hidden: true, readOnly: true }),
     defineField({ name: "lastSeenAt", title: "Dernière visite de la playlist", type: "datetime", readOnly: true }),
+    defineField({
+      name: "youtubeVerifiedAt",
+      title: "Abonnement YouTube vérifié le",
+      type: "datetime",
+      readOnly: true,
+      description: "Date à laquelle Google a confirmé l'abonnement à la chaîne.",
+    }),
+    defineField({
+      name: "manualAccess",
+      title: "Accès validé par l'admin",
+      type: "boolean",
+      initialValue: false,
+      description:
+        "Garde la playlist débloquée même sans abonnement vérifié. Pour une personne qui n'a jamais utilisé « Continuer avec Google », ajoutez plutôt son adresse dans « Accès à la playlist ».",
+    }),
+    defineField({ name: "newsletter", title: "Annonces par e-mail", type: "boolean", readOnly: true, description: "A coché « Recevoir les nouvelles vidéos par e-mail »." }),
   ],
   orderings: [{ title: "Date d'inscription", name: "subscribedAtDesc", by: [{ field: "subscribedAt", direction: "desc" }] }],
   preview: {
-    select: { firstName: "firstName", email: "email", status: "status" },
-    prepare: ({ firstName, email, status }) => ({
-      title: firstName ? `${firstName} — ${email}` : email,
-      subtitle: SUBSCRIBER_STATUSES.find((item) => item.value === status)?.title ?? status,
-    }),
+    select: { firstName: "firstName", email: "email", status: "status", verified: "youtubeVerifiedAt", manual: "manualAccess" },
+    prepare: ({ firstName, email, status, verified, manual }) => {
+      const label = SUBSCRIBER_STATUSES.find((item) => item.value === status)?.title ?? status;
+      const access = verified ? "Abonnement vérifié" : manual ? "Accès validé par l'admin" : "Abonnement non vérifié";
+      return { title: firstName ? `${firstName} — ${email}` : email, subtitle: status === "pending" ? `${label} · ${access}` : access };
+    },
   },
 });
 
@@ -349,58 +361,55 @@ const subscriberPage = defineType({
   name: "subscriberPage",
   title: "Page Playlist abonnés",
   type: "document",
-  groups: [
-    { name: "page", title: "Page", default: true },
-    { name: "email", title: "E-mail de confirmation" },
-  ],
   fields: [
-    defineField({ name: "title", title: "Titre", type: "string", group: "page", initialValue: PLAYLIST_DEFAULTS.title }),
-    defineField({
-      name: "intro",
-      title: "Texte d'introduction",
-      type: "text",
-      rows: 4,
-      group: "page",
-      initialValue: PLAYLIST_DEFAULTS.intro,
-    }),
-    defineField({
-      name: "playlistId",
-      title: "Playlist YouTube",
-      type: "string",
-      group: "page",
-      description: "Collez l'adresse de la playlist (youtube.com/playlist?list=…) ou seulement son identifiant. Une playlist « non répertoriée » fonctionne.",
-      validation: (rule) =>
-        rule.custom((value) => (!value || /(?:list=)?[A-Za-z0-9_-]{12,}/.test(value) ? true : "Adresse de playlist non reconnue.")),
-    }),
+    defineField({ name: "title", title: "Titre", type: "string", initialValue: PLAYLIST_DEFAULTS.title }),
+    defineField({ name: "intro", title: "Texte d'introduction", type: "text", rows: 4, initialValue: PLAYLIST_DEFAULTS.intro }),
     defineField({
       name: "channel",
       title: "Chaîne YouTube",
       type: "string",
-      group: "page",
-      description: "Adresse de la chaîne ou @identifiant, pour le bouton « S'abonner à la chaîne YouTube ».",
+      description: "Adresse de la chaîne ou @identifiant, pour le bouton « S'abonner à la chaîne ». Remplacé par YOUTUBE_CHANNEL_ID s'il est défini sur le serveur.",
       initialValue: PLAYLIST_DEFAULTS.channel,
     }),
     defineField({
-      name: "consentLabel",
-      title: "Texte de la case de consentement",
+      name: "newsletterLabel",
+      title: "Texte de la case « annonces par e-mail »",
       type: "text",
       rows: 3,
-      group: "page",
-      description: "Ce texte exact est enregistré avec chaque inscription.",
-      initialValue: PLAYLIST_DEFAULTS.consentLabel,
-    }),
-    defineField({ name: "emailSubject", title: "Objet de l'e-mail", type: "string", group: "email", initialValue: PLAYLIST_DEFAULTS.emailSubject }),
-    defineField({
-      name: "emailText",
-      title: "Texte de l'e-mail",
-      type: "text",
-      rows: 5,
-      group: "email",
-      description: "Placé avant le bouton « Débloquer la playlist ». Le prénom est ajouté en salutation.",
-      initialValue: PLAYLIST_DEFAULTS.emailText,
+      description: "Case facultative au-dessus du bouton Google. Ce texte exact est enregistré avec chaque accord.",
+      initialValue: PLAYLIST_DEFAULTS.newsletterLabel,
     }),
   ],
   preview: { prepare: () => ({ title: "Page Playlist abonnés" }) },
+});
+
+/**
+ * Private settings of the playlist. The document id starts with « private. », so, unlike the
+ * page texts above, it can never be read without a token: the playlist id stays hidden.
+ */
+const playlistAccess = defineType({
+  name: "playlistAccess",
+  title: "Accès à la playlist",
+  type: "document",
+  fields: [
+    defineField({
+      name: "playlistId",
+      title: "Playlist YouTube",
+      type: "string",
+      description: "Collez l'adresse de la playlist (youtube.com/playlist?list=…) ou seulement son identifiant. Une playlist « non répertoriée » fonctionne. Elle n'est montrée qu'aux abonnés vérifiés.",
+      validation: (rule) =>
+        rule.custom((value) => (!value || /(?:list=)?[A-Za-z0-9_-]{12,}/.test(value) ? true : "Adresse de playlist non reconnue.")),
+    }),
+    defineField({
+      name: "manualEmails",
+      title: "Accès sans vérification d'abonnement",
+      type: "array",
+      of: [defineArrayMember({ type: "string", validation: (rule) => rule.email().error("Adresse e-mail non valide.") })],
+      description:
+        "Adresses Google qui débloquent la playlist avec « Continuer avec Google », même sans abonnement : le propriétaire de la chaîne, un accès offert… Le propriétaire n'est pas abonné à sa propre chaîne.",
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Accès à la playlist" }) },
 });
 
 export const schemaTypes = [
@@ -757,4 +766,5 @@ export const schemaTypes = [
   subscriber,
   emailSuppression,
   subscriberPage,
+  playlistAccess,
 ];

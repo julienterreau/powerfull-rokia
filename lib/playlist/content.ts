@@ -5,16 +5,12 @@ import { PLAYLIST_DEFAULTS } from "./defaults";
 export type SubscriberPageContent = {
   title: string;
   intro: string;
-  playlistId: string | null;
   subscribeUrl: string;
-  consentLabel: string;
-  emailSubject: string;
-  emailText: string;
+  newsletterLabel: string;
 };
 
-export type PlaylistThumb = { title: string; url: string };
-
-type RawPage = Partial<Record<"title" | "intro" | "playlistId" | "channel" | "consentLabel" | "emailSubject" | "emailText", string | null>>;
+/** Public page texts. The playlist id is not here: it lives in the private « private.playlistAccess » document. */
+type RawPage = Partial<Record<"title" | "intro" | "channel" | "newsletterLabel", string | null>>;
 
 /** Accepts a playlist address (…?list=ID) or the bare id. */
 export function parsePlaylistId(value?: string | null) {
@@ -33,13 +29,19 @@ export function channelSubscribeUrl(value?: string | null) {
   return `https://www.youtube.com/@${input.replace(/^@/, "")}?sub_confirmation=1`;
 }
 
+/** A channel id (UC…) gives the « subscribe » link youtube.com/channel/<id>?sub_confirmation=1. */
+export function channelIdSubscribeUrl(value?: string | null) {
+  const id = value?.trim();
+  return id && /^UC[A-Za-z0-9_-]{20,}$/.test(id) ? `https://www.youtube.com/channel/${id}?sub_confirmation=1` : null;
+}
+
 const text = (value: string | null | undefined, fallback: string) => value?.trim() || fallback;
 
 export async function getSubscriberPage(): Promise<SubscriberPageContent> {
   let raw: RawPage | null = null;
   if (sanityConfigured()) {
     try {
-      raw = await sanityClient().fetch<RawPage | null>(`*[_id == "subscriberPage"][0]{title, intro, playlistId, channel, consentLabel, emailSubject, emailText}`);
+      raw = await sanityClient().fetch<RawPage | null>(`*[_id == "subscriberPage"][0]{title, intro, channel, newsletterLabel}`);
     } catch (error) {
       console.error("[playlist] lecture de la page Sanity impossible", error instanceof Error ? error.message : error);
     }
@@ -47,31 +49,8 @@ export async function getSubscriberPage(): Promise<SubscriberPageContent> {
   return {
     title: text(raw?.title, PLAYLIST_DEFAULTS.title),
     intro: text(raw?.intro, PLAYLIST_DEFAULTS.intro),
-    playlistId: parsePlaylistId(raw?.playlistId),
-    subscribeUrl: channelSubscribeUrl(raw?.channel),
-    consentLabel: text(raw?.consentLabel, PLAYLIST_DEFAULTS.consentLabel),
-    emailSubject: text(raw?.emailSubject, PLAYLIST_DEFAULTS.emailSubject),
-    emailText: text(raw?.emailText, PLAYLIST_DEFAULTS.emailText),
+    // The channel id used for the Google check wins over the Studio field.
+    subscribeUrl: channelIdSubscribeUrl(process.env.YOUTUBE_CHANNEL_ID) ?? channelSubscribeUrl(raw?.channel),
+    newsletterLabel: text(raw?.newsletterLabel, PLAYLIST_DEFAULTS.newsletterLabel),
   };
-}
-
-/**
- * Thumbnails from the playlist's public RSS feed (no API key). Returns an empty list when
- * the feed is unavailable or empty; the page then shows generic tiles instead.
- */
-export async function getPlaylistThumbs(playlistId: string | null, limit = 6): Promise<PlaylistThumb[]> {
-  if (!playlistId) return [];
-  try {
-    const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(playlistId)}`, { next: { revalidate: 1800 } });
-    if (!response.ok) return [];
-    const xml = await response.text();
-    const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
-    return entries.slice(0, limit).flatMap((entry) => {
-      const url = entry.match(/<media:thumbnail[^>]*url="([^"]+)"/)?.[1];
-      const title = entry.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? "";
-      return url ? [{ url, title }] : [];
-    });
-  } catch {
-    return [];
-  }
 }

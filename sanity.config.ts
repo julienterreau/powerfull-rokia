@@ -3,7 +3,7 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import type { StructureResolver } from "sanity/structure";
 import { ExportSubscribers } from "./sanity/ExportSubscribers";
-import { SUBSCRIBER_STATUSES, schemaTypes } from "./sanity/schemaTypes";
+import { schemaTypes } from "./sanity/schemaTypes";
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || process.env.SANITY_PROJECT_ID || "missing-project-id";
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || process.env.SANITY_DATASET || "production";
@@ -11,23 +11,29 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || process.env.SANITY_DAT
 const singleton = (id: string, type: string, title: string) => (structure: Parameters<StructureResolver>[0]) =>
   structure.listItem().title(title).child(structure.document().schemaType(type).documentId(id).title(title));
 
-const STATUS_PLURALS: Record<string, string> = { pending: "En attente", confirmed: "Confirmés" };
+const ACCESS = `(defined(youtubeVerifiedAt) || manualAccess == true)`;
 
-/** Subscribers, newest first, optionally restricted to one status. */
-const subscriberList = (title: string, status?: string) => (structure: Parameters<StructureResolver>[0]) =>
+/** Subscribers, newest first. */
+const SUBSCRIBER_LISTS = [
+  { id: "inscrits-tous", title: "Tous les inscrits", filter: `_type == "subscriber"` },
+  { id: "inscrits-acces", title: "Accès débloqué", filter: `_type == "subscriber" && ${ACCESS}` },
+  { id: "inscrits-annonces", title: "Annonces par e-mail", filter: `_type == "subscriber" && newsletter == true` },
+  { id: "inscrits-sans-acces", title: "Sans accès (anciennes inscriptions)", filter: `_type == "subscriber" && !${ACCESS}` },
+];
+
+const subscriberList = (list: (typeof SUBSCRIBER_LISTS)[number]) => (structure: Parameters<StructureResolver>[0]) =>
   structure
     .listItem()
-    .id(status ? `inscrits-${status}` : "inscrits-tous")
-    .title(title)
+    .id(list.id)
+    .title(list.title)
     .child(
       structure
         .documentList()
-        .id(status ? `inscrits-${status}` : "inscrits-tous")
-        .title(title)
+        .id(list.id)
+        .title(list.title)
         .apiVersion("2026-10-22")
         .schemaType("subscriber")
-        .filter(status ? `_type == "subscriber" && status == $status` : `_type == "subscriber"`)
-        .params(status ? { status } : {})
+        .filter(list.filter)
         .defaultOrdering([{ field: "subscribedAt", direction: "desc" }])
         .initialValueTemplates([]),
     );
@@ -58,6 +64,7 @@ export default defineConfig({
             structure.documentTypeListItem("diagnosticSubmission").title("Diagnostics envoyés"),
             structure.divider(),
             singleton("subscriberPage", "subscriberPage", "Page Playlist abonnés")(structure),
+            singleton("private.playlistAccess", "playlistAccess", "Accès à la playlist")(structure),
             structure
               .listItem()
               .title("Inscrits (playlist)")
@@ -66,8 +73,7 @@ export default defineConfig({
                   .list()
                   .title("Inscrits")
                   .items([
-                    subscriberList("Tous les inscrits")(structure),
-                    ...SUBSCRIBER_STATUSES.map((status) => subscriberList(STATUS_PLURALS[status.value] ?? status.title, status.value)(structure)),
+                    ...SUBSCRIBER_LISTS.map((list) => subscriberList(list)(structure)),
                     structure.divider(),
                     structure
                       .listItem()
@@ -89,7 +95,7 @@ export default defineConfig({
   schema: { types: schemaTypes },
   document: {
     // Subscribers are only created by the site; the playlist page is a singleton.
-    newDocumentOptions: (templates) => templates.filter((template) => !["subscriber", "subscriberPage", "emailSuppression"].includes(template.templateId)),
+    newDocumentOptions: (templates) => templates.filter((template) => !["subscriber", "subscriberPage", "playlistAccess", "emailSuppression"].includes(template.templateId)),
   },
   // Session kept in the browser (no third-party cookie): lets « Exporter les inscrits »
   // send the signed-in user's own token to the site, which checks project membership.
